@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kabadingan</title>
+    <style>
+        :root {
+            --env-color: #f08080;
+            --env-dark: #d46a6a;
+            --env-side: #f49797;
+            --letter-bg: #ffffff;
+            --btn-color: #d46a6a;
+            --heart-red: #ff0000; 
+        }
+
+        body {
+            background-color: #ffebee;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- VIBRANT RED HEART ANIMATION --- */
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 20px;
+            user-select: none;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            z-index: 0;
+            opacity: 0.9;
+            filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.5));
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- LAYOUT --- */
+        .main-container {
+            display: flex;
+            width: 95%;
+            max-width: 1200px; /* Widened to fit 3 columns */
+            height: 550px;
+            gap: 20px;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .column { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+        .card-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            height: 100%;
+            overflow-y: auto;
+            border: 1px solid #f49797;
+            position: relative;
+        }
+
+        .title-style { 
+            margin-top: 0; color: var(--env-dark); border-bottom: 2px solid #ffebee; 
+            padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; 
+        }
+
+        #clearBtn {
+            display: none; 
+            font-size: 0.75rem; background: #fff0f5; border: 1px solid var(--env-side);
+            color: var(--env-dark); cursor: pointer; border-radius: 12px; padding: 4px 12px; font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .history-item {
+            background: #fff9f9; padding: 12px; border-radius: 10px; margin-bottom: 10px;
+            font-size: 0.85rem; border-left: 4px solid var(--env-dark);
+            cursor: pointer; transition: 0.2s;
+        }
+        .history-item:hover { background: #ffebee; transform: scale(1.02); }
+        .history-item.active { border: 2px solid var(--env-dark); background: #fff; }
+
+        /* --- MESSAGE VIEWER --- */
+        #messageViewer {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #666;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- ENVELOPE --- */
+        .envelope-column { align-items: center; gap: 30px; flex: 1.2; }
+        .envelope-wrapper { position: relative; width: 350px; height: 230px; cursor: pointer; perspective: 1000px; }
+        .envelope { position: relative; width: 100%; height: 100%; background-color: var(--env-color); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        
+        .letter { 
+            position: absolute; top: 5px; left: 50%; transform: translateX(-50%); 
+            width: 320px; height: 200px; background: var(--letter-bg); padding: 20px; 
+            box-sizing: border-box; transition: transform 0.6s ease-in-out; z-index: 2; 
+            text-align: center; display: flex; flex-direction: column; justify-content: center; 
+        }
+        
+        .envelope::before { content: ""; position: absolute; top: 0; left: 0; border-style: solid; border-width: 115px 0 115px 175px; border-color: transparent transparent transparent var(--env-side); z-index: 4; }
+        .envelope::after { content: ""; position: absolute; top: 0; right: 0; border-style: solid; border-width: 115px 175px 115px 0; border-color: transparent var(--env-side) transparent transparent; z-index: 4; }
+        .bottom-fold { position: absolute; bottom: 0; width: 0; height: 0; border-style: solid; border-width: 0 175px 125px 175px; border-color: transparent transparent var(--env-color) transparent; z-index: 5; }
+        .flap { position: absolute; top: 0; left: 0; border-style: solid; border-width: 125px 175px 0 175px; border-color: var(--env-dark) transparent transparent transparent; transform-origin: top; transition: transform 0.4s ease-in-out, z-index 0.4s; z-index: 6; }
+
+        .envelope-wrapper.open .flap { transform: rotateX(180deg); z-index: 1; }
+        .envelope-wrapper.open .letter { transform: translate(-50%, -140px); z-index: 10; }
+
+        /* --- OVERLAYS --- */
+        .overlay-box {
+            display: none; flex-direction: column; gap: 15px; width: 100%; max-width: 300px;
+            background: #fff; padding: 20px; border-radius: 20px; border: 2px solid var(--env-side);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); animation: slideUp 0.3s ease;
+        }
+
+        #userMessage { padding: 12px; border-radius: 15px; border: 1px solid #ddd; outline: none; font-family: inherit; resize: none; }
+        .btn { padding: 10px 20px; border: none; border-radius: 25px; background-color: var(--btn-color); color: white; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-confirm { background-color: #f08080; }
+        .btn-cancel { background-color: #ccc; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="column">
+            <div class="card-container">
+                <h3 class="title-style">
+                    Log <button id="clearBtn" onclick="showClearConfirm()">Clear</button>
+                </h3>
+                <div id="history-list"></div>
+
+                <div id="clearConfirmBox" class="overlay-box" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:100; text-align:center;">
+                    <p style="color:var(--env-dark); font-weight:bold; margin:0;">Clear all?</p>
+                    <div style="display:flex; gap:10px; justify-content:center;">
+                        <button class="btn btn-confirm" style="padding:5px 10px;" onclick="confirmClear()">Yes</button>
+                        <button class="btn btn-cancel" style="padding:5px 10px;" onclick="hideClearConfirm()">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="column envelope-column">
+            <div class="envelope-wrapper" id="envelope" onclick="toggleEnvelope()">
+                <div class="flap"></div>
+                <div class="envelope">
+                    <div class="letter">
+                        <h2 style="margin: 0; color: #d46a6a;">Hello My Princess</h2>
+                        <p style="font-size: 0.8rem; color: #666;">You can write anything here, I can read it:3</p>
+                    </div>
+                    <div class="bottom-fold"></div>
+                </div>
+            </div>
+
+            <div id="inputArea" class="overlay-box">
+                <textarea id="userMessage" rows="3" placeholder="Type a message..."></textarea>
+                <div style="display:flex; gap:10px; justify-content: center;">
+                    <button class="btn btn-confirm" onclick="submitMessage()">Save</button>
+                    <button class="btn btn-cancel" onclick="hideInput()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="button-container" id="mainButtons" style="display:flex; gap:10px;">
+                <button class="btn" onclick="toggleEnvelope(event)">Open</button>
+                <button class="btn" onclick="showInput(event)">Write something</button>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="card-container" id="messageViewer">
+                <div id="viewerContent">
+                    <h3 style="color:var(--env-dark)">Reader</h3>
+                    <p>Click a message so you can read it here.</p>
+                    <span style="font-size: 3rem;">✉️</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤';
+            const redShades = ['#ff0000', '#ee0000', '#dd0000', '#cc0000'];
+            heart.style.color = redShades[Math.floor(Math.random() * redShades.length)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+            heart.style.fontSize = Math.random() * 20 + 10 + "px";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 300);
+
+        const historyList = document.getElementById('history-list');
+        const viewerContent = document.getElementById('viewerContent');
+
+        function updateClearButtonVisibility() {
+            const saved = JSON.parse(localStorage.getItem('msgHistory') || '[]');
+            document.getElementById('clearBtn').style.display = saved.length > 0 ? 'block' : 'none';
+        }
+
+        window.onload = () => {
+            const saved = JSON.parse(localStorage.getItem('msgHistory') || '[]');
+            saved.forEach((msg, index) => addHistoryUI(msg.text, msg.time, index));
+            updateClearButtonVisibility();
+        };
+
+        function toggleEnvelope(e) { if(e) e.stopPropagation(); document.getElementById('envelope').classList.toggle('open'); }
+        function showInput(e) { e.stopPropagation(); document.getElementById('inputArea').style.display = 'flex'; document.getElementById('mainButtons').style.display = 'none'; }
+        function hideInput() { document.getElementById('inputArea').style.display = 'none'; document.getElementById('mainButtons').style.display = 'flex'; document.getElementById('userMessage').value = ''; }
+
+        function submitMessage() {
+            const text = document.getElementById('userMessage').value;
+            if (text.trim()) {
+                const time = new Date().toLocaleString();
+                const saved = JSON.parse(localStorage.getItem('msgHistory') || '[]');
+                saved.push({ text, time });
+                localStorage.setItem('msgHistory', JSON.stringify(saved));
+                
+                // Refresh list
+                historyList.innerHTML = '';
+                saved.forEach((msg, index) => addHistoryUI(msg.text, msg.time, index));
+                
+                updateClearButtonVisibility();
+                hideInput();
+            }
+        }
+
+        function addHistoryUI(text, time, index) {
+            const newItem = document.createElement('div');
+            newItem.className = 'history-item';
+            newItem.id = 'msg-' + index;
+            newItem.innerHTML = `<strong>Msg #${index + 1}</strong> <span style="display:block; font-size:0.7rem; color:#999;">${time}</span>`;
+            
+            // THE CLICK ACTION
+            newItem.onclick = () => viewMessage(text, time, newItem.id);
+            
+            historyList.prepend(newItem);
+        }
+
+        function viewMessage(text, time, id) {
+            // Remove active class from others
+            document.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            // Update Viewer
+            viewerContent.style.animation = 'none';
+            viewerContent.offsetHeight; /* trigger reflow */
+            viewerContent.style.animation = 'fadeIn 0.5s ease';
+            
+            viewerContent.innerHTML = `
+                <h3 style="color:var(--env-dark); margin-bottom:5px;">Message Details</h3>
+                <small style="color:#999;">Received: ${time}</small>
+                <div style="margin-top:20px; padding:15px; background:#fff9f9; border-radius:10px; border:1px dashed var(--env-side); line-height:1.5;">
+                    ${text}
+                </div>
+                <button class="btn" style="margin-top:20px; font-size:0.8rem;" onclick="resetViewer()">Close Reader</button>
+            `;
+        }
+
+        function resetViewer() {
+            viewerContent.innerHTML = `<h3>Reader</h3><p>Click a message from the log to read it here.</p><span style="font-size: 3rem;">✉️</span>`;
+            document.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
+        }
+
+        function showClearConfirm() { document.getElementById('clearConfirmBox').style.display = 'flex'; }
+        function hideClearConfirm() { document.getElementById('clearConfirmBox').style.display = 'none'; }
+        function confirmClear() {
+            localStorage.removeItem('msgHistory');
+            historyList.innerHTML = '';
+            resetViewer();
+            updateClearButtonVisibility();
+            hideClearConfirm();
+        }
+    </script>
+</body>
+</html>
